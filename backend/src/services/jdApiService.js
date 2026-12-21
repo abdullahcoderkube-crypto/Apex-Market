@@ -5,12 +5,29 @@ const JD_BASE_URL = process.env.JD_BASE_URL || 'https://devstage.jdwebnship.in';
 
 // ─── In-memory token store ────────────────────────────────────────────────────
 let _activeToken = null;
+let _refreshPromise = null;
 let _isRefreshing = false;
 let _refreshSubscribers = []; // queue of callbacks waiting for the new token
 
 const getToken = () => {
     if (!_activeToken) _activeToken = process.env.JD_BEARER_TOKEN;
     return _activeToken;
+};
+
+const ensureToken = async () => {
+    const existing = getToken();
+    if (existing) return existing;
+
+    if (!process.env.JD_EMAIL || !process.env.JD_PASSWORD) {
+        throw new Error('JD API credentials missing (set JD_BEARER_TOKEN or JD_EMAIL + JD_PASSWORD)');
+    }
+
+    if (!_refreshPromise) {
+        _refreshPromise = refreshToken().finally(() => {
+            _refreshPromise = null;
+        });
+    }
+    return _refreshPromise;
 };
 
 const onTokenRefreshed = (newToken) => {
@@ -24,7 +41,7 @@ const addRefreshSubscriber = (cb) => {
 
 // ─── Token refresh ────────────────────────────────────────────────────────────
 const refreshToken = async () => {
-    const email    = process.env.JD_EMAIL;
+    const email    = process.env.JD_EMAIL?.trim().toLowerCase();
     const password = process.env.JD_PASSWORD;
     const productKey = process.env.PRODUCT_LISTING_KEY;
 
@@ -77,13 +94,14 @@ const jdAxios = axios.create({
 /**
  * Request interceptor – attaches Bearer token + HMAC signature before every request.
  */
-jdAxios.interceptors.request.use((config) => {
-    const token      = getToken();
+jdAxios.interceptors.request.use(async (config) => {
     const productKey = process.env.PRODUCT_LISTING_KEY;
 
-    if (!token || !productKey) {
-        return Promise.reject(new Error('JD API credentials missing from .env'));
+    if (!productKey) {
+        return Promise.reject(new Error('JD PRODUCT_LISTING_KEY missing from environment'));
     }
+
+    const token = await ensureToken();
 
     config.headers['Authorization'] = `Bearer ${token}`;
 
