@@ -14,7 +14,8 @@ const getAllOrders = async (req, res) => {
         orders
     })
     } catch (err) {
-        console.error(err)
+        console.error(err);
+        return res.status(500).json({ error: 'Internal server error' });
     }
 }
 
@@ -61,7 +62,8 @@ res.status(200).json({
     order
 })
     } catch (err) {
-        console.error(err)
+        console.error(err);
+        return res.status(500).json({ error: 'Internal server error' });
     }
 }
 

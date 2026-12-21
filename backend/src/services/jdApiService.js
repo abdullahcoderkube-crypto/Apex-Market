@@ -1,7 +1,7 @@
 const axios = require('axios');
 const { generateHmacSignature } = require('../utils/jdAPI');
 
-const JD_BASE_URL = process.env.JD_BASE_URL || 'https://planning-native-once-race.trycloudflare.com';
+const JD_BASE_URL = process.env.JD_BASE_URL || 'https://devstage.jdwebnship.in';
 
 // ─── In-memory token store ────────────────────────────────────────────────────
 let _activeToken = null;
