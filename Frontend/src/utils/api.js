@@ -47,20 +47,21 @@ export async function registerUser(userData) {
   return handleResponse(response);
 }
 
-/**
- * Request an email verification OTP code
- * @param {Object} userData - Registration payload { name, email, password, role, ... }
- */
-export async function requestOtp(userData) {
-  const response = await fetch(`${API_BASE_URL}/auth/request-otp`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(userData),
-  });
-  return handleResponse(response);
-}
+// disabled: email OTP commented out
+// /**
+//  * Request an email verification OTP code
+//  * @param {Object} userData - Registration payload { name, email, password, role, ... }
+//  */
+// export async function requestOtp(userData) {
+//   const response = await fetch(`${API_BASE_URL}/auth/request-otp`, {
+//     method: 'POST',
+//     headers: {
+//       'Content-Type': 'application/json',
+//     },
+//     body: JSON.stringify(userData),
+//   });
+//   return handleResponse(response);
+// }
 
 /**
  * Log in an existing user

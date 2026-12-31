@@ -1,5 +1,5 @@
 const { Order, Payment, User, Vendor} = require('../models');
-const {sendOrderConfirmationEmail, sendOrderArrivedEmail, sendLowInventoryEmail} = require('../services/email.service')
+// const {sendOrderConfirmationEmail, sendOrderArrivedEmail, sendLowInventoryEmail} = require('../services/email.service') // disabled: third-party email service commented out
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY); 
 
 const handleStripeWebhook = async (req, res) => {
@@ -52,6 +52,7 @@ const handleStripeWebhook = async (req, res) => {
         });
         console.log(`💳 Payment entry created: ${userPayment.id}`);
 
+        /* disabled: third-party email service commented out
         // send order confirmation email to customer
         await sendOrderConfirmationEmail(userEmail, orderId, amount)
 
@@ -72,6 +73,7 @@ const handleStripeWebhook = async (req, res) => {
                 }
               }
             }
+        */
         break;
 
       case 'invoice.payment_failed':

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { registerUser, requestOtp } from '../utils/api';
+import { registerUser /*, requestOtp */ } from '../utils/api';
 import './Register.css';
 
 export default function Register() {
@@ -18,11 +18,12 @@ export default function Register() {
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
   
-  // OTP Verification States
+  /* OTP Verification States (disabled: email OTP commented out)
   const [showOtpScreen, setShowOtpScreen] = useState(false);
   const [otpCode, setOtpCode] = useState('');
   const [otpError, setOtpError] = useState('');
   const [otpLoading, setOtpLoading] = useState(false);
+  */
   
   const navigate = useNavigate();
 
@@ -109,20 +110,31 @@ export default function Register() {
     }
 
     try {
+      // Email OTP verification disabled; register directly
+      const result = await registerUser(payload);
+      console.log('Registration Response:', result);
+      setSuccess('Account created successfully! Redirecting to login...');
+
+      setTimeout(() => {
+        navigate('/login');
+      }, 2000);
+      /* OTP flow disabled: email OTP commented out
       // First request OTP from backend
       const result = await requestOtp(payload);
       console.log('OTP Request Response:', result);
       setSuccess(`YOUR OTP is sent on ${formData.email}`);
       setShowOtpScreen(true);
       setOtpError('');
+      */
     } catch (err) {
-      console.error('OTP request error:', err);
-      setError(err.message || 'Failed to send OTP code. Please check your details.');
+      console.error('Registration error:', err);
+      setError(err.message || 'Registration failed. Please check your details.');
     } finally {
       setLoading(false);
     }
   };
 
+  /* OTP verification handlers disabled: email OTP commented out
   const handleOtpVerifyAndSubmit = async (e) => {
     e.preventDefault();
     if (!otpCode || otpCode.trim().length === 0) {
@@ -197,6 +209,7 @@ export default function Register() {
       setOtpLoading(false);
     }
   };
+  */
 
   return (
     <div className="center-container">
@@ -374,7 +387,7 @@ export default function Register() {
         </div>
       </div>
 
-      {/* ── OTP Verification Modal ─────────────────────────────────────────── */}
+      {/* ── OTP Verification Modal (disabled: email OTP commented out) ───────
       {showOtpScreen && (
         <div className="otp-modal-overlay" onClick={() => !otpLoading && setShowOtpScreen(false)} role="dialog" aria-modal="true" aria-labelledby="otp-modal-title">
           <div className="otp-modal-panel glass-panel" onClick={e => e.stopPropagation()}>
@@ -432,6 +445,7 @@ export default function Register() {
           </div>
         </div>
       )}
+      */}
     </div>
   );
 }

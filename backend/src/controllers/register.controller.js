@@ -3,7 +3,7 @@ const sequelize = require('../db/dbConfig');
 const { User, Vendor } = require('../models');
 const path = require('path');
 const bcrypt = require('bcrypt');
-const sendWelcomeEmail = require('../services/email.service');
+// const sendWelcomeEmail = require('../services/email.service'); // disabled: third-party email service commented out
 require('dotenv').config({ path: path.resolve(__dirname, '../../.env') })
 
 
@@ -44,7 +44,7 @@ const registerUser = async (req, res) => {
                     })
                 }
                 // send post registeration email
-                await sendWelcomeEmail(email);
+                // await sendWelcomeEmail(email); // disabled: third-party email service commented out
                 return res.status(201).json({
                     message: "You have been successfully registered!",
                     user: doesExist.toJSON()
@@ -66,7 +66,7 @@ const registerUser = async (req, res) => {
             })
 
             // send post registeration email
-                await sendWelcomeEmail(email);
+                // await sendWelcomeEmail(email); // disabled: third-party email service commented out
 
             res.status(201).json({
                 message: "User successfully registered!",
@@ -88,7 +88,7 @@ const registerUser = async (req, res) => {
             })
 
             // send post registeration email
-                await sendWelcomeEmail(email);
+                // await sendWelcomeEmail(email); // disabled: third-party email service commented out
 
             const vendor = Object.assign(newUser, newVendor);
             res.status(201).json({

@@ -1,8 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import Login from './pages/Login';
-import Register from './pages/Register';
+import AuthLanding from './pages/AuthLanding';
 import Home from './pages/Home';
 import RoleSelection from './pages/RoleSelection';
 import ProductDetail from './pages/ProductDetail';
@@ -59,6 +58,29 @@ const RoleSelectionRoute = ({ children }) => {
   return children;
 };
 
+// Root Route Component: Shows AuthLanding to logged-out visitors, Home to authenticated users
+const RootRoute = () => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="center-container">
+        <div className="spinner"></div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <AuthLanding initialMode="login" />;
+  }
+
+  if (user.roles && user.roles.length > 1 && !user.role) {
+    return <Navigate to="/role-selection" replace />;
+  }
+
+  return <Home />;
+};
+
 // Public Route Component: Prevents logged-in users from accessing Login/Register pages
 const PublicRoute = ({ children }) => {
   const { user, loading } = useAuth();
@@ -83,12 +105,12 @@ export default function App() {
     <AuthProvider>
       <Router>
         <Routes>
-          {/* Public Authentication Routes */}
+          {/* Public Landing & Authentication Routes */}
           <Route
             path="/login"
             element={
               <PublicRoute>
-                <Login />
+                <AuthLanding initialMode="login" />
               </PublicRoute>
             }
           />
@@ -96,7 +118,7 @@ export default function App() {
             path="/register"
             element={
               <PublicRoute>
-                <Register />
+                <AuthLanding initialMode="register" />
               </PublicRoute>
             }
           />
@@ -111,15 +133,8 @@ export default function App() {
             }
           />
 
-          {/* Protected Main Routes */}
-          <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <Home />
-              </ProtectedRoute>
-            }
-          />
+          {/* Root Route: Landing page when logged out, Home when logged in */}
+          <Route path="/" element={<RootRoute />} />
           <Route
             path="/product/:id"
             element={
